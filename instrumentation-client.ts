@@ -1,7 +1,6 @@
 import { initBotId } from "botid/client/core";
 
 import { API_ROUTES } from "./app/lib/api/routes";
-import { PAGE_ROUTES } from "./app/lib/routes/pages";
 
 initBotId({
   protect: [
@@ -20,8 +19,8 @@ initBotId({
     { method: "POST", path: API_ROUTES.ME.DELETION_CHALLENGES },
     { method: "DELETE", path: API_ROUTES.ME.BASE },
     { method: "POST", path: API_ROUTES.NEWSLETTER.SUBSCRIPTIONS },
-    { method: "POST", path: PAGE_ROUTES.CONTACT },
-    { method: "POST", path: PAGE_ROUTES.EVENT_SURVEY },
-    { method: "POST", path: PAGE_ROUTES.SPEAK },
+    { method: "POST", path: API_ROUTES.CONTACT_MESSAGES },
+    { method: "POST", path: API_ROUTES.TALK_PROPOSALS },
+    { method: "POST", path: API_ROUTES.EVENTS.SURVEY_RESPONSES_PATTERN },
   ],
 });

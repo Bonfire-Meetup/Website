@@ -83,6 +83,7 @@ export const API_ROUTES = {
       `/api/v1/events/${eventId}/questions/${questionId}/boosts`,
     QUESTION_BOOSTS_PATTERN: "/api/v1/events/*/questions/*/boosts",
     SURVEY_RESPONSES: (eventId: string) => `/api/v1/events/${eventId}/survey-responses`,
+    SURVEY_RESPONSES_PATTERN: "/api/v1/events/*/survey-responses",
   },
   PHOTOS: {
     ALBUMS: "/api/v1/photos/albums",
