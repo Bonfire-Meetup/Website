@@ -394,7 +394,7 @@ export function HeroSlideshow({ images, interval = 10000 }: HeroSlideshowProps) 
           src={currentImage.src}
           alt={currentImage.alt}
           fill
-          sizes="100vw"
+          unoptimized
           className={`object-cover transition-opacity duration-700 ${
             isCurrentLoaded ? "opacity-100" : "opacity-0"
           }`}
@@ -429,7 +429,7 @@ export function HeroSlideshow({ images, interval = 10000 }: HeroSlideshowProps) 
           src={currentImage.src}
           alt={currentImage.alt}
           fill
-          sizes="100vw"
+          unoptimized
           className={`object-cover hero-ken-burns-${state.currentDirection} transition-opacity duration-700 ${
             isCurrentLoaded ? "opacity-100" : "opacity-0"
           }`}
@@ -449,7 +449,7 @@ export function HeroSlideshow({ images, interval = 10000 }: HeroSlideshowProps) 
             src={nextImage.src}
             alt={nextImage.alt}
             fill
-            sizes="100vw"
+            unoptimized
             className={`object-cover hero-ken-burns-${state.nextDirection}`}
             onLoad={() => markLoaded(nextIndex as number)}
             loading="lazy"

@@ -20,7 +20,7 @@ async function getPhotosPageData() {
   cacheLife({ revalidate: CACHE_LIFETIMES.PHOTOS_PAGE_HERO });
 
   const albums = sortPhotoAlbumsByEpisodeDateDesc(getAllFullPhotoAlbums());
-  const buildSeed = new Date().toISOString();
+  const buildSeed = new Date().toISOString().slice(0, 10);
   const totalPhotos = albums.reduce((sum, album) => sum + album.count, 0);
   const cdnBase = PHOTO_ALBUM_BASE_URL;
 
