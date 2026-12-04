@@ -11,6 +11,7 @@ import zlin_3Images from "@/data/photo-albums/albums/zlin-3.json";
 import zlin_4Images from "@/data/photo-albums/albums/zlin-4.json";
 import zlin_5Images from "@/data/photo-albums/albums/zlin-5.json";
 import zlin_6Images from "@/data/photo-albums/albums/zlin-6.json";
+import zlin_7Images from "@/data/photo-albums/albums/zlin-7.json";
 import { photoAlbumsSummary } from "@/lib/photos/photo-album-summary";
 import {
   findPhotoAlbumSummaryByKey,
@@ -19,6 +20,7 @@ import {
 import type { PhotoAlbum, PhotoAlbumImage } from "@/lib/photos/types";
 
 const IMAGE_PAYLOADS: Record<string, { images: PhotoAlbumImage[] }> = {
+  "zlin-7": zlin_7Images,
   "prague-9": prague_9Images,
   "zlin-5": zlin_5Images,
   "zlin-6": zlin_6Images,

@@ -2,6 +2,22 @@
   "baseUrl": "https://cdn.bnf.events/photos",
   "albums": [
     {
+      "id": "zlin-7",
+      "folder": "zlin-7",
+      "cover": {
+        "src": "zlin-7/487032944_479496937654710879_0159932739212463765_n.webp",
+        "width": 2048,
+        "height": 1366
+      },
+      "count": 37,
+      "photographers": [
+        {
+          "name": "Vít Harnisch"
+        }
+      ],
+      "episodeId": "zlin-7"
+    },
+    {
       "id": "prague-9",
       "folder": "prague-9",
       "cover": {
