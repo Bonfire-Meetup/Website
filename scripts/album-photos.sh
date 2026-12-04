@@ -3,20 +3,21 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: album-photos.sh [--source=DIR] [--output=DIR] [--bucket=NAME] [--remote=NAME] [--quality=NN] [--jobs=NN]
+Usage: album-photos.sh [--source=DIR] [--output=DIR] [--bucket=NAME] [--profile=NAME] [--quality=NN] [--jobs=NN]
                        [--convert-webp] [--push] [--remove-originals] [--override] [--rename-social]
                        [--max-long-edge=NN] [--method=NN]
 
 Options:
   --source=DIR         Source folder (default: cdn).
   --output=DIR         Output folder for .webp (default: cdn-webp).
-  --bucket=NAME        R2 bucket name (default: bnf-cdn). Photos go under photos/.
-  --remote=NAME        rclone remote name (default: r2).
+  --bucket=NAME        R2 bucket name (default: $BNF_CDN_BUCKET or bnf-cdn). The output folder is copied to
+                       photos/, so keep each album in its own subfolder (cdn-webp/zlin-7 -> photos/zlin-7).
+  --profile=NAME       AWS CLI profile with the R2 endpoint and keys (default: $BNF_CDN_PROFILE or bonfire-cdn).
   --quality=NN         WebP quality (default: 80). Lower (e.g. 72-78) for smaller files once size is capped.
   --method=NN          cwebp -m, 0=fast .. 6=smaller/slower (default: 6 when --max-long-edge is set, else 4).
   --jobs=NN            Parallel workers (default: 4).
   --convert-webp       Convert source images to .webp.
-  --push               Upload .webp files to R2.
+  --push               Upload .webp files to R2 with the AWS CLI, skipping keys that already exist.
   --remove-originals   Delete source files after successful conversion.
   --override           Overwrite existing .webp and re-upload.
   --rename-social      With --convert-webp: name outputs #########_##################_###################_n.webp (same shape as Facebook-export stems), derived from each file's SHA-256. Requires python3.
@@ -26,9 +27,9 @@ EOF
 
 source_dir="cdn"
 output_dir="cdn-webp"
-bucket="bnf-cdn"
+bucket="${BNF_CDN_BUCKET:-bnf-cdn}"
 prefix="photos"
-remote="r2"
+profile="${BNF_CDN_PROFILE:-bonfire-cdn}"
 quality=80
 method=""
 jobs=4
@@ -50,8 +51,8 @@ for arg in "$@"; do
     --bucket=*)
       bucket="${arg#*=}"
       ;;
-    --remote=*)
-      remote="${arg#*=}"
+    --profile=*)
+      profile="${arg#*=}"
       ;;
     --quality=*)
       quality="${arg#*=}"
@@ -181,36 +182,31 @@ if [[ "$push" == true ]]; then
     exit 1
   fi
 
-  if command -v rclone >/dev/null 2>&1; then
-    dest="${remote}:${bucket}/${prefix}"
-    rclone_args=(
-      copy "$output_dir" "$dest"
-      --transfers "$jobs"
-      --checkers "$jobs"
-      --exclude ".DS_Store"
-      --exclude "**/.DS_Store"
-    )
-    if [[ "$override" != true ]]; then
-      rclone_args+=(--ignore-existing)
-    fi
-    rclone "${rclone_args[@]}"
-  else
-    if ! command -v wrangler >/dev/null 2>&1; then
-      echo "error: rclone or wrangler is required for uploads"
-      exit 1
-    fi
-    export output_dir bucket prefix override
-    find "$output_dir" -type f -iname "*.webp" ! -name ".DS_Store" -print0 \
-      | xargs -0 -P "$jobs" -I {} bash -c '
-          webp_file="$1"
-          key="${prefix}/${webp_file#"$output_dir"/}"
-          if [[ "$override" != true ]]; then
-            if wrangler r2 object head "$bucket/$key" >/dev/null 2>&1; then
-              echo "skip: $bucket/$key"
-              exit 0
-            fi
-          fi
-          wrangler r2 object put "$bucket/$key" --file "$webp_file" --content-type "image/webp"
-        ' _ {}
+  if ! command -v aws >/dev/null 2>&1; then
+    echo "error: the AWS CLI (aws) is required for uploads"
+    exit 1
   fi
+
+  existing=""
+  if [[ "$override" != true ]]; then
+    existing="$(aws s3 ls "s3://${bucket}/${prefix}/" --recursive --profile "$profile" | awk '{print $4}')"
+  fi
+
+  export output_dir bucket prefix profile
+  find "$output_dir" -type f -iname "*.webp" -print \
+    | while IFS= read -r webp_file; do
+        key="${prefix}/${webp_file#"$output_dir"/}"
+        if [[ -n "$existing" ]] && grep -qxF "$key" <<< "$existing"; then
+          echo "skip: s3://${bucket}/${key}" >&2
+        else
+          printf '%s\0' "$webp_file"
+        fi
+      done \
+    | xargs -0 -P "$jobs" -I {} bash -c '
+        webp_file="$1"
+        key="${prefix}/${webp_file#"$output_dir"/}"
+        aws s3 cp "$webp_file" "s3://${bucket}/${key}" --profile "$profile" \
+          --content-type image/webp --only-show-errors \
+          && echo "push: s3://${bucket}/${key}"
+      ' _ {}
 fi
