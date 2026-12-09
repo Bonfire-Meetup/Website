@@ -114,7 +114,6 @@ export function EventsSectionClient({
                 date={event.date}
                 time={event.time}
                 venue={event.venue}
-                description={event.description}
                 speakers={event.speakers}
                 speakerPhotos={speakerPhotos}
                 locale={locale}

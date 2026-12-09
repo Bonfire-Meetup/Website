@@ -1,10 +1,18 @@
 import { WEBSITE_URLS } from "@/lib/config/constants";
+import { isTbaDate } from "@/lib/events/datetime";
+import {
+  formatSpeakerNameWithCompany,
+  hasRenderableSpeakerName,
+  isTbaSpeakerName,
+} from "@/lib/events/speakers";
+import type { EventItem } from "@/lib/events/types";
 import type { Recording } from "@/lib/recordings/recordings";
 import { PAGE_ROUTES } from "@/lib/routes/pages";
 
+import { formatEventDateUTC } from "./locale";
 import { escapeXml } from "./sitemap-utils";
 
-export interface VideosRssChannel {
+export interface RssChannel {
   title: string;
   description: string;
   link: string;
@@ -84,11 +92,76 @@ function renderItem(recording: Recording) {
     .join("\n");
 }
 
-export function buildVideosRssXml(recordings: Recording[], channel: VideosRssChannel) {
+function eventPubDate(event: EventItem) {
+  const announcedAtMs = event.announcedAt ? Date.parse(event.announcedAt) : Number.NaN;
+
+  return Number.isFinite(announcedAtMs)
+    ? new Date(announcedAtMs).toUTCString()
+    : toRfc822Date(event.date);
+}
+
+function renderEventItem(event: EventItem) {
+  const pageUrl = `${WEBSITE_URLS.BASE}${PAGE_ROUTES.EVENT(event.id)}`;
+  const when = `${formatEventDateUTC(event.date, "en")}, ${event.time}`;
+  const talks = event.speakers.filter(
+    (speaker) => hasRenderableSpeakerName(speaker.name) && !isTbaSpeakerName(speaker.name),
+  );
+  const summary = [`${when} · ${event.venue}`, event.description.trim()]
+    .filter(Boolean)
+    .join("\n\n");
+  const talkList =
+    talks.length > 0
+      ? `<ul>${talks
+          .map(
+            (talk) =>
+              `<li><strong>${escapeXml(talk.topic)}</strong> · ${escapeXml(
+                formatSpeakerNameWithCompany(talk.name, talk.company),
+              )}</li>`,
+          )
+          .join("")}</ul>`
+      : "";
+  const content = [
+    `<p><strong>${escapeXml(when)}</strong><br />${escapeXml(event.venue)}</p>`,
+    event.description.trim() ? `<p>${escapeXml(event.description.trim())}</p>` : "",
+    talkList,
+  ].join("");
+
+  return [
+    "    <item>",
+    `      <title>${escapeXml(`${event.title} (${formatEventDateUTC(event.date, "en")})`)}</title>`,
+    `      <link>${escapeXml(pageUrl)}</link>`,
+    `      <guid isPermaLink="true">${escapeXml(pageUrl)}</guid>`,
+    `      <pubDate>${eventPubDate(event)}</pubDate>`,
+    `      <category>${escapeXml(event.location)}</category>`,
+    `      <description>${cdata(summary)}</description>`,
+    `      <content:encoded>${cdata(content)}</content:encoded>`,
+    "    </item>",
+  ].join("\n");
+}
+
+/** Every announced event with a date, newest first; upcoming ones lead the feed. */
+export function buildEventsRssXml(events: EventItem[], channel: RssChannel) {
+  const listed = events
+    .filter((event) => event.announcementStatus !== "draft" && !isTbaDate(event.date))
+    .toSorted((a, b) => b.date.localeCompare(a.date));
+  const pubDates = listed.map((event) => Date.parse(eventPubDate(event)));
+
+  return renderRss(
+    channel,
+    listed.map(renderEventItem).join("\n"),
+    new Date(Math.max(0, ...pubDates)).toUTCString(),
+  );
+}
+
+export function buildVideosRssXml(recordings: Recording[], channel: RssChannel) {
   const lastBuildDate =
     recordings.length > 0 ? toRfc822Date(recordings[0].date) : new Date().toUTCString();
+
+  return renderRss(channel, recordings.map(renderItem).join("\n"), lastBuildDate);
+}
+
+function renderRss(channel: RssChannel, items: string, lastBuildDate: string) {
   const language = channel.language ?? "en";
-  const items = recordings.map(renderItem).join("\n");
 
   const channelBody = [
     `    <title>${escapeXml(channel.title)}</title>`,

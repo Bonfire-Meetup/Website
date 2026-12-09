@@ -9,6 +9,11 @@
     "moreTalksDescription": "Zbytek večera teprve skládáme dohromady. Další přednášky brzy přibudou, tak se sem zase mrkni!",
     "speakersTba": "Speakeři budou oznámeni brzy",
     "tba": "Dáme vědět brzy",
+    "dateTba": "Termín upřesníme",
+    "placeholderDescription": {
+      "prague": "Další meetup v Praze právě chystáme. Přihlas se k newsletteru a termín i program se dozvíš mezi prvními.",
+      "zlin": "Další meetup ve Zlíně právě chystáme. Přihlas se k newsletteru a termín i program se dozvíš mezi prvními."
+    },
     "locationLabel": "Kde: {location}",
     "episodeLabel": "Epizoda",
     "venueTitle": "Místo konání",

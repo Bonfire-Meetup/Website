@@ -55,6 +55,10 @@ export async function generateMetadata(): Promise<Metadata> {
       types: {
         "application/rss+xml": [
           {
+            title: "Bonfire Events — Meetups",
+            url: `${WEBSITE_URLS.BASE}${PAGE_ROUTES.FEED_EVENTS}`,
+          },
+          {
             title: "Bonfire Events — Videos",
             url: `${WEBSITE_URLS.BASE}${PAGE_ROUTES.FEED_VIDEOS}`,
           },

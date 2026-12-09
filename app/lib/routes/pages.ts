@@ -33,6 +33,7 @@ export const PAGE_ROUTES = {
   CREW: "/crew",
   DEVELOPER: "/developer",
   FAQ: "/faq",
+  FEED_EVENTS: "/feed/events.xml",
   FEED_VIDEOS: "/feed/videos.xml",
   GUIDES: "/guides",
   GUIDES_ACCOUNT_DELETION: "/guides/account/account-deletion",

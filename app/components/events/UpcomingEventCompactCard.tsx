@@ -41,7 +41,6 @@ interface UpcomingEventCompactCardProps {
   date: EventItem["date"];
   time: EventItem["time"];
   venue: EventItem["venue"];
-  description: EventItem["description"];
   speakers: EventItem["speakers"];
   speakerPhotos?: Record<string, string>;
   locale: string;
@@ -58,7 +57,6 @@ export function UpcomingEventCompactCard({
   date,
   time,
   venue,
-  description,
   speakers,
   speakerPhotos,
   locale,
@@ -124,6 +122,11 @@ export function UpcomingEventCompactCard({
               ariaLabel={t("locationLabel", { location })}
               icon={<MapPinIcon className="h-3.5 w-3.5" />}
             />
+            {isPlaceholder && (
+              <Pill size="xs" className={`whitespace-nowrap ${theme.pill}`}>
+                {t("comingSoon")}
+              </Pill>
+            )}
             {countdownLabel && (
               <Pill size="xs" className={`whitespace-nowrap ${theme.pill}`}>
                 {countdownLabel}
@@ -133,7 +136,7 @@ export function UpcomingEventCompactCard({
 
           <h3 className="mt-2.5">
             <EventTitleBlock
-              title={title}
+              title={isPlaceholder ? `Bonfire@${location} - ${t("tba")}` : title}
               titleGradientClassName={theme.titleGradient}
               titleClassName="text-xl leading-tight font-black tracking-tight text-neutral-900 @md:text-2xl dark:text-white"
               subtitleClassName="block bg-gradient-to-r bg-clip-text text-xl leading-tight font-black tracking-tight text-transparent @md:text-2xl"
@@ -142,8 +145,8 @@ export function UpcomingEventCompactCard({
           </h3>
 
           {isPlaceholder ? (
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-              {description}
+            <p className="mt-2 text-sm leading-relaxed text-pretty text-neutral-600 dark:text-neutral-300">
+              {t(`placeholderDescription.${location === LOCATIONS.ZLIN ? "zlin" : "prague"}`)}
             </p>
           ) : (
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-neutral-700 dark:text-neutral-300">
@@ -251,9 +254,9 @@ export function UpcomingEventCompactCard({
           <Button
             href="#newsletter"
             external
-            variant="hero-secondary"
-            size="sm"
-            className="w-full gap-2 @md:w-auto"
+            variant="plain"
+            size="md"
+            className={`w-full gap-2 ${theme.ctaButton}`}
           >
             <MailIcon className="h-4 w-4" />
             {t("getUpdates")}

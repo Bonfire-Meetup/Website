@@ -9,6 +9,11 @@
     "moreTalksDescription": "We're still putting the rest of the evening together. More talks are coming soon, so check back in a bit!",
     "speakersTba": "Speakers to be announced soon",
     "tba": "To be announced",
+    "dateTba": "Date to be announced",
+    "placeholderDescription": {
+      "prague": "We're putting the next Prague meetup together. Subscribe to the newsletter and you'll be the first to know the date and the lineup.",
+      "zlin": "We're putting the next Zlín meetup together. Subscribe to the newsletter and you'll be the first to know the date and the lineup."
+    },
     "locationLabel": "Location: {location}",
     "episodeLabel": "Episode",
     "venueTitle": "Venue",

@@ -5,9 +5,10 @@ import Image from "next/image";
 
 import { EventsPageHero } from "@/components/events/EventsPageHero";
 import { useRenderNow } from "@/components/events/useRenderNow";
-import { ArrowRightIcon, MapPinIcon } from "@/components/shared/Icons";
+import { ArrowRightIcon, MailIcon, MapPinIcon } from "@/components/shared/Icons";
 import { SpeakerPhoto } from "@/components/speakers/SpeakerPhoto";
 import { Link } from "@/i18n/navigation";
+import { LOCATIONS } from "@/lib/config/constants";
 import { getDaysUntilEventDate, isTbaDate } from "@/lib/events/datetime";
 import { pastEventsOf, upcomingEventsWithFallbackOf } from "@/lib/events/event-lists";
 import type { EventTiming } from "@/lib/events/event-views";
@@ -76,7 +77,9 @@ function UpcomingEvent({
       talk,
     };
   });
-  const parsedTitle = parseEventTitle(event.title);
+  const parsedTitle = event.isPlaceholder
+    ? { prefix: `Bonfire@${event.location}`, subtitle: t("tba") }
+    : parseEventTitle(event.title);
   const title = parsedTitle ? (
     <>
       <span className="eyebrow mb-2 block text-xs text-neutral-500 dark:text-neutral-400">
@@ -92,9 +95,20 @@ function UpcomingEvent({
     <article className="grid gap-x-10 gap-y-8 border-t border-neutral-200 py-14 first:border-t-0 first:pt-0 lg:grid-cols-[9rem_minmax(0,1fr)] dark:border-white/10">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2 lg:flex-col lg:items-start lg:gap-1">
         {isTba ? (
-          <p className="text-5xl leading-none font-black tracking-tight text-neutral-300 dark:text-neutral-700">
-            {t("tba")}
-          </p>
+          <>
+            <p className="eyebrow text-sm lg:order-first" style={{ color: theme.color }}>
+              {t("comingSoon")}
+            </p>
+            <p
+              aria-hidden="true"
+              className="order-first text-7xl leading-[0.85] font-black tracking-tighter text-neutral-300 lg:order-none lg:text-8xl dark:text-neutral-700"
+            >
+              ?
+            </p>
+            <p className="text-sm font-medium text-neutral-500 lg:mt-2 dark:text-neutral-400">
+              {t("dateTba")}
+            </p>
+          </>
         ) : (
           <>
             <p className="eyebrow text-sm lg:order-first" style={{ color: theme.color }}>
@@ -130,7 +144,18 @@ function UpcomingEvent({
         </h2>
 
         {event.isPlaceholder ? (
-          <p className="mt-3 text-neutral-600 dark:text-neutral-300">{event.description}</p>
+          <>
+            <p className="mt-3 max-w-xl text-pretty text-neutral-600 dark:text-neutral-300">
+              {t(`placeholderDescription.${event.location === LOCATIONS.ZLIN ? "zlin" : "prague"}`)}
+            </p>
+            <Link
+              href={`${PAGE_ROUTES.HOME}#newsletter`}
+              className={`mt-7 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold ${theme.ctaButton}`}
+            >
+              <MailIcon className="h-4 w-4" />
+              {t("getUpdates")}
+            </Link>
+          </>
         ) : (
           <a
             href={getGoogleMapsSearchUrl(event.venue)}
@@ -143,7 +168,7 @@ function UpcomingEvent({
           </a>
         )}
 
-        {talkRows.length === 0 ? (
+        {event.isPlaceholder ? null : talkRows.length === 0 ? (
           <p className="mt-8 text-sm text-neutral-500 dark:text-neutral-400">{t("speakersTba")}</p>
         ) : (
           <ol className="relative mt-8 space-y-8">
